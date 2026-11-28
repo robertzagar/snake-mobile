@@ -4,7 +4,7 @@ const ASSETS_TO_CACHE = [
   './index.html',
   './style.css',
   './game.js',
-  './manifest.json'
+  './manifest.json', './icon-192.png', './icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
