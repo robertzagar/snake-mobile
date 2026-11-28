@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>PWA Snake Game</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="hud">
+        <div>Score: <span id="score">0</span></div>
+        <div>High Score: <span id="highScore">0</span></div>
+        <div>Level: <span id="level">1</span></div>
+    </div>
+    <canvas id="gameCanvas" width="320" height="320"></canvas>
+    <div class="button-bar">
+        <button id="pauseBtn">Start</button>
+        <button id="restartBtn">Restart</button>
+        <button id="installBtn" style="display: none;">Install</button>
+    </div>
+    <div id="gameOverOverlay" style="display: none;">
+        <div id="finalScore"></div>
+        <button id="restartFromGameOver">Restart</button>
+    </div>
+    <script src="game.js"></script>
+    <script>
+        // Service worker registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(registration => {
+                        console.log('ServiceWorker registration successful');
+                    })
+                    .catch(err => {
+                        console.log('ServiceWorker registration failed: ', err);
+                    });
+            });
+
+            // Handle beforeinstallprompt
+            let deferredPrompt;
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                document.getElementById('installBtn').style.display = 'block';
+            });
+
+            document.getElementById('installBtn').addEventListener('click', () => {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('User accepted the install prompt');
+                    }
+                    document.getElementById('installBtn').style.display = 'none';
+                });
+            });
+        }
+    </script>
+</body>
+</html>
